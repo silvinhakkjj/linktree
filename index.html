@@ -38,8 +38,20 @@
     <p class="rodape">© Atlas Medicine</p>
   </main>
 <script>
-  // leva as UTMs do link da bio (ex.: ?utm_source=instagram) para a página de vendas
-  (function(){ var q=location.search; if(!q) return; var a=document.getElementById('ir'); a.href=a.href+(a.href.indexOf('?')>-1?'&':'?')+q.slice(1); })();
+  // UTMs: se o link da bio já trouxer UTMs (ou fbclid), repassa todas; senão, marca o tráfego como orgânico do Instagram
+  (function(){
+    var a=document.getElementById('ir'), destino=new URL(a.href), q=new URLSearchParams(location.search);
+    var temUtm=false; q.forEach(function(v,k){ if(/^utm_/.test(k)) temUtm=true; });
+    if(!temUtm){
+      q.set('utm_source','instagram');
+      q.set('utm_medium','organic');
+      q.set('utm_campaign','karolina_medicine');
+      q.set('utm_content','bio');
+      var ref=document.referrer; if(ref){ try{ var h=new URL(ref).hostname.replace(/^www\./,''); if(!/instagram|facebook/.test(h)) q.set('utm_source',h.split('.')[0]); }catch(e){} }
+    }
+    q.forEach(function(v,k){ destino.searchParams.set(k,v); });
+    a.href=destino.toString();
+  })();
 </script>
 </body>
 </html>
